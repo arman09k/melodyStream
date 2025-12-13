@@ -1,0 +1,23 @@
+{
+  "name": "melodystream",
+  "version": "1.0.0",
+  "description": "A full-stack music streaming web application built using **Node.js**,\r **Express**, **MongoDB**, and a clean modern frontend.\\\r Users can create playlists, like songs, explore tracks, and enjoy a\r smooth music-playing experience.",
+  "main": "server.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.19.4",
+    "multer": "^2.0.2",
+    "path": "^0.12.7"
+  }
+}
