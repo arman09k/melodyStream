@@ -54,9 +54,24 @@ router.post("/playlists/:playlistId/add/:songId", authMiddleware,async (req, res
 // 🟢 UPDATED ROUTE: Fetch all playlists
 router.get("/playlists", authMiddleware, async (req, res) => {
   try {
-    // Fetch ALL playlists and populate the creator's username/role.
-    // This allows everyone to see Admin and User-created playlists.
-    const data = await Playlist.find().populate('createdBy', 'username role');
+    const adminUsers = await User.find({ role: "admin" }).select("_id");
+    const adminIds = adminUsers.map((u) => u._id);
+
+    // Visibility rule:
+    // - Everyone can see admin-created playlists
+    // - Users can additionally see their own playlists
+    // - Admin can see all playlists
+    const query =
+      req.user.role === "admin"
+        ? {}
+        : {
+            $or: [
+              { createdBy: { $in: adminIds } },
+              { createdBy: req.user.id },
+            ],
+          };
+
+    const data = await Playlist.find(query).populate("createdBy", "username role");
 
     return res.status(200).json({ data });
 
@@ -119,18 +134,26 @@ router.delete("/playlists/:playlistId", authMiddleware, async (req, res) => {
     res.json({ message: "Playlist deleted successfully" });
 
   } catch (error) {
-    console.log(error)
+    console.log(error)  
     res.status(500).json({ message: "Internal server error" });
   }
 });
-router.get("/playlists/:id", async (req, res) => {
+router.get("/playlists/:id", authMiddleware, async (req, res) => {
   try {
     const playlist = await Playlist.findById(req.params.id)
-      .populate('songs', 'title artist album _id')
-      .populate('createdBy', 'username');
+      .populate("songs", "title artist album _id")
+      .populate("createdBy", "username role");
 
     if (!playlist) {
       return res.status(404).json({ message: "Playlist not found" });
+    }
+
+    const isOwner = playlist.createdBy?._id?.toString() === req.user.id;
+    const isAdminPlaylist = playlist.createdBy?.role === "admin";
+    const isAdminViewer = req.user.role === "admin";
+
+    if (!isOwner && !isAdminPlaylist && !isAdminViewer) {
+      return res.status(403).json({ message: "Not allowed" });
     }
 
     res.status(200).json({ message: "Playlist fetched successfully", playlist });

@@ -6,10 +6,6 @@ const path = require("path");
 const upload = require("../upload");
 const { authMiddleware } = require("../middleware/authMiddleware");
 
-// =========================================================
-// CRITICAL FIX: The specific route '/songs/stream/:id' MUST 
-// be placed BEFORE the generic route '/songs/:id'.
-// =========================================================
 router.get("/songs/stream/:id", authMiddleware, async (req, res) => {
   try {
     const songId = req.params.id;
