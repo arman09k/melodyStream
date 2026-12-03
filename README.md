@@ -1,132 +1,173 @@
-# 🎵 MelodyStream
+# MelodyStream
 
-A full-stack music streaming web application built using **Node.js**,
-**Express**, **MongoDB**, and a clean modern frontend.\
-Users can create playlists, like songs, explore tracks, and enjoy a
-smooth music-playing experience.
+A full-stack music streaming web application built with **Node.js**, **Express 5**, **MongoDB (Mongoose)**, and a **React 19 + Vite + Tailwind CSS** frontend. Users can sign up, stream MP3 tracks with queue playback, search the catalog, like songs, and create or manage playlists, while admins can upload songs and view registered users.
 
-## 🚀 Features
+---
 
-### 🔐 Authentication
+## Features
 
--   User signup and login\
--   Token-based authentication (JWT)\
--   Google OAuth integration (optional)
+### Authentication & Profiles
+- User registration and login (`bcrypt` password hashing + 7-day JWT authentication)
+- Role-based access control (`user` and `admin`)
+- Protected frontend routes with token expiry checks
+- Profile viewing and edit
 
-### 🎶 Music Features
+ing (username, email, and avatar image upload)
 
--   Upload songs with metadata\
--   Stream music directly in the browser\
--   Like/unlike songs\
--   Create and manage playlists\
--   Explore and search songs\
--   Mark favourites
+### Music Streaming & Library
+- Browse all tracks and search by title, artist, or album
+- HTTP `Range` streaming (`206 Partial Content` / `200`) for MP3 audio
+- Sticky bottom audio player with queue auto-advance on track completion
+- Like / unlike songs with a built-in **Favourite** playlist view
+- Create, view, and delete personal playlists; add or remove songs; view admin-curated playlists
 
-### 🛠 Backend
+### Admin Panel
+- Upload `.mp3` songs with metadata (`title`, `artist`, `album`, `duration`)
+- View all registered users (excluding passwords)
 
--   Node.js\
--   Express.js\
--   MongoDB with Mongoose\
--   Multer for file uploads\
--   JWT-based auth\
--   Modular route structure
+---
 
-### 💻 Frontend
+## Tech Stack
 
--   Clean light-theme UI\
--   Fully responsive\
--   Modern animations\
--   Real-time music controls\
--   Pages: Auth, Explorer, Liked Songs, Playlist, Player
+- **Backend**: Node.js, Express 5, Mongoose 8, `jsonwebtoken`, `bcrypt`, Multer, CORS, `dotenv`
+- **Frontend**: React 19, Vite 7, React Router DOM 7, Axios, `jwt-decode`, Tailwind CSS v4 (`@tailwindcss/vite`)
+- **Database**: MongoDB
 
-## 📁 Project Structure
+---
 
-    melodyStream/
-    │── config/
-    │── controllers/
-    │── middleware/
-    │── models/
-    │── routes/
-    │── public/
-    │   ├── css/
-    │   ├── js/
-    │   ├── images/
-    │── uploads/
-    │── server.js
-    │── .env
-    │── package.json
-    │── README.md
+## Project Structure
 
-## 🔧 Installation & Setup
+```text
+melodyStream/
+├── config/
+│   └── db.js                      # MongoDB connection setup
+├── middleware/
+│   └── authMiddleware.js          # JWT verification & admin role guard
+├── model/
+│   ├── user.js                    # User schema & password helpers
+│   ├── song.js                    # Song schema
+│   └── playlist.js                # Playlist schema
+├── routes/
+│   ├── authRoutes.js              # Signup, login, profile & avatar update
+│   ├── songRoutes.js              # Song listing, search, details & streaming
+│   ├── favouriteRoutes.js         # Favourite / unfavourite song routes
+│   ├── playlistRoutes.js          # Playlist CRUD & song management
+│   └── adminRoutes.js             # Admin song upload & user list
+├── uploads/                       # Created automatically for uploaded audio & avatars
+│   ├── songs/
+│   └── avatars/
+├── frontend/                      # React + Vite + Tailwind CSS client
+│   ├── public/
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── authentication/    # Login.jsx, Signup.jsx
+│   │   │   └── dashboard/         # Dashboard.jsx, pages/Navbar.jsx
+│   │   ├── App.jsx
+│   │   └── main.jsx
+│   ├── api.js                     # Axios instance + Bearer token interceptor
+│   ├── authContext.jsx            # Auth state & JWT decoding
+│   ├── index.html
+│   ├── vite.config.js
+│   └── package.json
+├── upload.js                      # Multer disk storage & file filter (.mp3, .jpg, .jpeg, .png; 50 MB limit)
+├── server.js                      # Express app entrypoint
+└── package.json
+```
 
-### 1️⃣ Clone the repository
+---
 
-``` bash
+## Installation & Setup
+
+### 1. Clone the repository
+```bash
 git clone https://github.com/arman09k/melodyStream.git
 cd melodyStream
 ```
 
-### 2️⃣ Install dependencies
+### 2. Install dependencies
 
-``` bash
+**Backend:**
+```bash
 npm install
 ```
 
-### 3️⃣ Create `.env` file
-
-    PORT=3000
-    MONGO_URI=your_mongodb_connection_string
-    JWT_SECRET=your_secret
-    GOOGLE_CLIENT_ID=your_id
-    GOOGLE_CLIENT_SECRET=your_secret
-
-### 4️⃣ Run the server
-
-``` bash
-nodemon server.js
+**Frontend:**
+```bash
+cd frontend
+npm install
+cd ..
 ```
 
-Server will run on:
+### 3. Configure environment variables
 
-    http://localhost:3000
+Create a `.env` file in the project root (`melodyStream/.env`):
+```env
+PORT=9000
+mongo_url=your_mongodb_connection_string
+JWT_SECRET=your_jwt_secret
+```
 
-## 📡 API Routes (Quick Overview)
+> **Port alignment note:** `server.js` defaults `PORT` to `3000`, while `frontend/api.js` defaults `VITE_API_URL` to `http://localhost:9000`. Either set `PORT=9000` in the root `.env` (as shown above), or create `frontend/.env` with `VITE_API_URL=http://localhost:3000`.
 
-### **Auth Routes**
+### 4. Run the application
 
-    POST /api/auth/signup
-    POST /api/auth/login
-    GET  /api/auth/google
+**Start the backend server:**
+```bash
+npm start
+```
 
-### **Songs**
+**Start the frontend dev server (in a second terminal):**
+```bash
+cd frontend
+npm run dev
+```
 
-    POST /api/songs/upload
-    GET  /api/songs
-    GET  /api/songs/search?query=
+---
 
-### **Playlist**
+## API Endpoints
 
-    POST /api/playlist/create
-    POST /api/playlist/add
-    GET  /api/playlist/user
+All protected endpoints expect an `Authorization: Bearer <token>` header.
 
-### **Favourites**
+### Auth & Profile
+| Method | Endpoint | Auth | Description |
+|--------|----------|------|-------------|
+| `POST` | `/signup` | Public | Register a new user |
+| `POST` | `/login` | Public | Authenticate user and return JWT |
+| `GET` | `/profile` | User | Fetch current user profile |
+| `PUT` | `/profile/update` | User | Update username, email, and/or `avatar` image |
 
-    POST /api/favourites/like
-    GET  /api/favourites
+### Songs & Streaming
+| Method | Endpoint | Auth | Description |
+|--------|----------|------|-------------|
+| `GET` | `/songs` | User | List all songs |
+| `GET` | `/songs/search?query=` | User | Search songs by title, artist, or album |
+| `GET` | `/songs/:id` | User | Fetch a single song by ID |
+| `GET` | `/songs/stream/:id` | User | Stream MP3 audio (supports `Range` requests) |
 
-## 🤝 Contributing
+### Favourites
+| Method | Endpoint | Auth | Description |
+|--------|----------|------|-------------|
+| `POST` | `/songs/:id/favourite` | User | Add song to user's favourites |
+| `POST` | `/songs/:id/unfavourite` | User | Remove song from user's favourites |
 
-Pull requests are welcome!\
-For major changes, please open an issue first to discuss what you'd like
-to modify.
+### Playlists
+| Method | Endpoint | Auth | Description |
+|--------|----------|------|-------------|
+| `POST` | `/playlists/create` | User | Create a new playlist |
+| `GET` | `/playlists` | User | List visible playlists (admin playlists + own; all for admins) |
+| `GET` | `/playlists/:id` | User | Get playlist details and populated songs |
+| `POST` | `/playlists/:playlistId/add/:songId` | Owner | Add a song to a playlist |
+| `POST` | `/playlists/:playlistId/remove/:songId` | Owner | Remove a song from a playlist |
+| `DELETE` | `/playlists/:playlistId` | Owner | Delete a playlist |
 
-## 📜 License
+### Admin
+| Method | Endpoint | Auth | Description |
+|--------|----------|------|-------------|
+| `POST` | `/admin/songs/upload` | Admin | Upload an MP3 (`song` field) with metadata |
+| `GET` | `/admin/users` | Admin | List all registered users |
 
-This project is licensed under the **MIT License** --- feel free to use
-and modify.
+---
 
-## 💙 Author
+## License
 
-**Arman Sharma (arman09k)**\
-GitHub: https://github.com/arman09k
+ISC (per `package.json`)
